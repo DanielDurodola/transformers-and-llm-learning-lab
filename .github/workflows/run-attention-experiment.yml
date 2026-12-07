@@ -1,0 +1,36 @@
+name: Run Transformer Attention Experiment
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'my-experiments/02_attention/**'
+      - '.github/workflows/run-attention-experiment.yml'
+
+jobs:
+  attention-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch transformers matplotlib
+
+      - name: Run attention experiment
+        working-directory: my-experiments/02_attention
+        run: python attention_visualization.py
+
+      - name: Upload attention heatmap
+        uses: actions/upload-artifact@v4
+        with:
+          name: transformer-attention-results
+          path: my-experiments/02_attention/attention_heatmap.png
